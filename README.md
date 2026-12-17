@@ -1,6 +1,6 @@
 # Monthly crude oil prices since 1973
 
-**[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [Forecast calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Methods](#methods) · [Documentation (PDF)](Price%20Data%20Documentation.pdf) · [Cite](#citation)
+**[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [Forecast calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Documentation (PDF)](Price%20Data%20Documentation.pdf)
 
 Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Brent and the U.S. refiner acquisition cost of imported crude oil (RAC). Prices are in nominal U.S. dollars per barrel. Updated monthly.
 
