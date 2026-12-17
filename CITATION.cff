@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Cite Ellwanger and Snudden (2023) and record the data version. The README lists the additional sources for backcasts, RAC vintages and the 1973 imputation."
+type: dataset
+title: "WTI, Brent and imported RAC: Monthly average and end-of-month crude oil prices since 1973"
+authors:
+  - name: "SSEconomics"
+repository-code: "https://github.com/SSEconomics/backcasted-crude-oil-prices"
+version: "2026.12"
+license: CC-BY-4.0
+keywords:
+  - crude oil
+  - WTI
+  - Brent
+  - refiner acquisition cost
+  - backcasting
+  - end-of-month prices
+  - real-time data
+preferred-citation:
+  type: article
+  title: "Forecasts of the real price of oil revisited: Do they beat the random walk?"
+  authors:
+    - family-names: Ellwanger
+      given-names: Reinhard
+    - family-names: Snudden
+      given-names: Stephen
+  journal: "Journal of Banking & Finance"
+  volume: 154
+  start: 106962
+  year: 2023
+  doi: "10.1016/j.jbankfin.2023.106962"

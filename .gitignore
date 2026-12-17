@@ -39,8 +39,11 @@ vignettes/*.pdf
 # R Environment Variables
 .Renviron
 
-# pkgdown site
-docs/
+# Python and local examples
+__pycache__/
+*.pyc
+/no_change_*.csv
+/no_change.log
 
 # translation temp files
 po/*~

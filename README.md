@@ -1,102 +1,48 @@
-# Backcasted End-of-Month and Monthly Average Crude Oil Prices (1973–Present)
+# Monthly crude oil prices since 1973
 
-[![DOI](https://zenodo.org/badge/DOI/placeholder.svg)](https://doi.org/10.5281/zenodo.placeholder)
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+**[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [RAC calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Methods](METHODS.md) · [PDF](Price%20Data%20Documentation.pdf) · [Cite](#citation)
 
-## Overview
+Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Brent and the U.S. refiner acquisition cost of imported crude oil (RAC). Prices are in nominal U.S. dollars per barrel. Updated monthly.
 
-Standard macroeconomic databases typically only report monthly average crude oil prices. This repository provides a comprehensive dataset of both **monthly average** and **end-of-month spot prices** for WTI and Brent crude oil, backcasted to January 1973.
+| Series | Monthly average | End of month |
+| --- | --- | --- |
+| WTI spot | `wti` | `wti_lastday` |
+| Brent spot | `brent` | `brent_lastday` |
+| Imported RAC, ex post | `rac` | `rac_lastday_expost` |
+| Imported RAC, vintage-based | `rac_average_rt` | `rac_lastday_rt` |
 
-This dataset (`MasterFile_CDataM.xlsx`) is specifically designed for empirical macroeconomics, time-series analysis, and high-frequency forecasting. It resolves common data limitations by extending end-of-month closing prices into the historical sample. The end-of-month data allows researchers to test against the random walk hypothesis in forecasting and reduces shock mistiming in structural analysis.
+**Spot prices.** Observed WTI starts in January 1986 and Brent in June 1987. Earlier values are backcast. We use published EIA monthly averages and preserve archived month-end quotes. See the [EIA daily spot audit](https://github.com/SSEconomics/eia-daily-oil-spot-audit).
 
-**Update Schedule:** The dataset is constructed using the real-time data available on the last day of the preceding month at 11:59 pm EST. This data package is updated on the first Wednesday of every month. 
-*(Note: Real-time data for the global crude oil market, including complete vintages of the Refiner's Acquisition Cost, are provided in a [separate repository](https://github.com/SSEconomics/real-time-crude-oil-data)).*
+**RAC estimates.** Both month-end series are proxies. The `_rt` columns use recorded RAC vintages from January 1990 and the latest WTI history. August 1983 through December 1989 is reconstructed. The ex-post proxy uses subsequently released RAC.
 
-## How to Cite
+## No-change forecasts
 
-When using this data in your research or analysis, please cite the appropriate sources.
+[Stata](examples/no_change.do) · [R](examples/no_change.R) · [Python](examples/no_change.py)
 
-**For the primary dataset, please cite:**
-> Ellwanger, R. and S. Snudden, (2023a). Forecasts of the Real Price of Oil Revisited: Do they Beat the Random Walk? *Journal of Banking and Finance*, 154(106962): 1-8.
+Each script loads the CSV and carries forward the monthly average and month-end price. Run the command for your software from the repository root. Change 1 to any horizon up to 36 months. The examples start in January 1990.
 
-**For the backcasted (Pre-1986) data, please cite:**
-> Ellwanger, R. and Snudden, S. (2023b). Futures Prices are Useful Predictors of the Spot Price of Crude Oil. *The Energy Journal*, 44(4): 45-62.
+```text
+do examples/no_change.do 1
+Rscript examples/no_change.R 1
+python examples/no_change.py 1
+```
 
-**If utilizing the imputed 1973 Nominal RAC data, please also cite:**
-> Mork, K. A. (1989). Oil and the macroeconomy when prices go up and down: an extension of Hamilton's results. *Journal of Political Economy*, 97(3), 740-744.
+The [RAC calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) exports monthly results, horizon summaries and figures. See [rw-cheatsheet](https://github.com/SSEconomics/rw-cheatsheet) for forecast methods.
+
+[Rebuild the data](code/README.md) · [Full RAC vintages](https://github.com/SSEconomics/real-time-crude-oil-market-data) · [Download calculator for offline use](https://github.com/SSEconomics/backcasted-crude-oil-prices/raw/refs/heads/main/docs/index.html)
+
+## Citation
+
+Ellwanger, R. and S. Snudden (2023). [Forecasts of the Real Price of Oil Revisited: Do They Beat the Random Walk?](https://doi.org/10.1016/j.jbankfin.2023.106962) *Journal of Banking & Finance*, 154, 106962. Report the series, sample and release tag or commit.
 
 <details>
-<summary><b>Click to copy BibTeX entries</b></summary>
+<summary>Additional sources and replication files</summary>
 
-```bibtex
-@article{ellwanger2023rw,
-  title={Forecasts of the Real Price of Oil Revisited: Do they Beat the Random Walk?},
-  author={Ellwanger, R. and Snudden, S.},
-  journal={Journal of Banking and Finance},
-  volume={154},
-  pages={106962},
-  year={2023}
-}
-
-@article{ellwanger2023futures,
-  title={Futures Prices are Useful Predictors of the Spot Price of Crude Oil},
-  author={Ellwanger, R. and Snudden, S.},
-  journal={The Energy Journal},
-  volume={44},
-  number={4},
-  pages={45--62},
-  year={2023}
-}
-
-@article{mork1989oil,
-  title={Oil and the macroeconomy when prices go up and down: an extension of Hamilton's results},
-  author={Mork, K. A.},
-  journal={Journal of Political Economy},
-  volume={97},
-  number={3},
-  pages={740--744},
-  year={1989}
-}
-
-```
+- Backcasts — [Ellwanger and Snudden (2023), The Energy Journal](https://doi.org/10.5547/01956574.44.4.rell).
+- RAC vintages — [Benyo, Ellwanger and Snudden (2026), Economic Inquiry](https://doi.org/10.1111/ecin.70009).
+- Imputed 1973 RAC — [Mork (1989), Journal of Political Economy](https://doi.org/10.1086/261625).
+- Original replication packages — [Journal of Banking & Finance](https://www.dropbox.com/scl/fi/flxmw6a23ft00dk4g6yfi/Forecasts_M_Revisited.zip?rlkey=cebwndtl5kdcjljqdsmqw6tuf&dl=0) and [The Energy Journal](https://www.dropbox.com/scl/fi/q5zfryq4ftamh7n8rwhpf/ReplicationCode.zip?rlkey=ids5orur80dtnfmfwo0orcoc1&dl=0).
 
 </details>
 
-## Data Dictionary
-
-The core file is `MasterFile_CDataM.xlsx`.
-
-| Variable | Description | Start Date | Source / Notes |
-| --- | --- | --- | --- |
-| `WTI` | Monthly average of daily closing spot prices for West Texas Intermediate (Dollars per Barrel). | 1973-01 | EIA. Backcasted prior to 1986M1 using front futures contract and RAC. |
-| `Brent` | Monthly average of daily closing spot prices for Brent (Dollars per Barrel). | 1973-01 | EIA. Backcasted prior to 1987M5 using front futures contract and RAC. |
-| `WTI_lastday` | Closing price on the last trading day of the month for WTI. | 1973-01 | EIA. Backcasted prior to 1986M1. |
-| `Brent_lastday` | Closing price on the last trading day of the month for Brent. | 1973-01 | EIA. Backcasted prior to 1987M5. |
-| `RAC` | Nominal Refiner's Acquisition Cost of Crude Oil (Dollars per Barrel). | 1973-01 | EIA Monthly Energy Review (MER). Weighted monthly average. Typical delay is 2 months. 1973 data imputed following Mork (1989). |
-| `CPI` | US Consumer Price Index (Monthly Seasonally Adjusted). | 1973-01 | Philadelphia Fed Real-Time Database (PCPI). Typical delay is 1 month. |
-
-## Quick Start: Code & Examples *(Coming Soon!)*
-
-To ensure this data is as accessible as possible, starter code will be provided in both **R** and **Stata**. These scripts are currently in development and will be uploaded shortly.
-
-Once available, the scripts will demonstrate how to:
-1. Directly load `MasterFile_CDataM.xlsx` from this repository.
-2. Graph the historical series.
-3. Construct the end-of-month RAC using the provided backcasted spot prices.
-4. Construct one-month-ahead baseline forecasts.
-
-### [R Users]
-
-See `scripts/analysis_r.R` *(Coming Soon)*.
-
-### [Stata Users]
-
-See `scripts/analysis_stata.do` *(Coming Soon)*.
-
-## Replication Materials
-
-This repository is maintained as a living dataset for ongoing research and forecasting. If you are looking to perfectly replicate the results of the original papers, please use the static replication packages available on my [research page](https://stephensnudden.com/research/):
-
-* [Replication Package: Ellwanger & Snudden (2023a) - *Forecasts of the Real Price of Oil Revisited: Do they Beat the Random Walk?*](https://www.dropbox.com/scl/fi/flxmw6a23ft00dk4g6yfi/Forecasts_M_Revisited.zip?rlkey=cebwndtl5kdcjljqdsmqw6tuf&dl=0)
-* [Replication Package: Ellwanger & Snudden (2023b) - *Futures Prices are Useful Predictors of the Spot Price of Crude Oil*](https://www.dropbox.com/scl/fi/q5zfryq4ftamh7n8rwhpf/ReplicationCode.zip?rlkey=ids5orur80dtnfmfwo0orcoc1&dl=0)
-
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
