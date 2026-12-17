@@ -7,7 +7,13 @@ python code/rebuild.py
 python code/forecast.py
 ```
 
-The first command compares every CSV cell with a reconstruction from [monthly inputs](inputs/monthly.csv), [front-month WTI futures](inputs/front.csv) and [RAC reference months](inputs/rac_inputs.csv). The second checks the calculator against the CSV.
+The first command compares every CSV cell with a reconstruction from [monthly inputs](inputs/monthly.csv), [front-month WTI futures](inputs/front.csv) and [RAC reference months](inputs/rac_inputs.csv). The second checks that the calculator matches the CSV and template. To export individual forecasts, choose `rac`, `wti` or `brent` and a horizon from 1 to 36 months.
+
+```sh
+python code/forecast.py --series wti --horizon 1 --csv wti_h1.csv
+```
+
+RAC starts with the January 1990 vintage. The spot samples start in January 1986 for WTI and June 1987 for Brent. Add `--backcasts` for either spot series to start in January 1973.
 
 To write a separate reconstruction, run `python code/rebuild.py --output rebuilt.csv`.
 
@@ -30,4 +36,9 @@ Check changes against the preceding release, especially the final spot dates and
 
 Set the release month in [forecast.py](forecast.py) and [CITATION.cff](../CITATION.cff). Run `python code/forecast.py --write` to generate [docs/index.html](../docs/index.html). Then repeat the checks above.
 
-Edit [METHODS.md](../METHODS.md) for changes to the series guide. Install ReportLab and run `python code/guide.py` to regenerate the one-page PDF.
+The [methods](../README.md#methods) are in the main README. Edit the [calculator template](forecast_template.html) before regenerating the HTML. Edit [guide.py](guide.py) to update the PDF. Install python-docx and LibreOffice with `soffice` on the system path. The optional `--word` argument saves an editable copy.
+
+```sh
+python -m pip install python-docx
+python code/guide.py --word "Price Data Documentation.docx"
+```

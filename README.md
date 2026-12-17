@@ -1,6 +1,6 @@
 # Monthly crude oil prices since 1973
 
-**[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [RAC calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Methods](METHODS.md) · [PDF](Price%20Data%20Documentation.pdf) · [Cite](#citation)
+**[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [Forecast calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Methods](#methods) · [Documentation (PDF)](Price%20Data%20Documentation.pdf) · [Cite](#citation)
 
 Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Brent and the U.S. refiner acquisition cost of imported crude oil (RAC). Prices are in nominal U.S. dollars per barrel. Updated monthly.
 
@@ -11,9 +11,7 @@ Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Bren
 | Imported RAC, ex post | `rac` | `rac_lastday_expost` |
 | Imported RAC, vintage-based | `rac_average_rt` | `rac_lastday_rt` |
 
-**Spot prices.** Observed WTI starts in January 1986 and Brent in June 1987. Earlier values are backcast. We use published EIA monthly averages and preserve archived month-end quotes. See the [EIA daily spot audit](https://github.com/SSEconomics/eia-daily-oil-spot-audit).
-
-**RAC estimates.** Both month-end series are proxies. The `_rt` columns use recorded RAC vintages from January 1990 and the latest WTI history. August 1983 through December 1989 is reconstructed. The ex-post proxy uses subsequently released RAC.
+The spot series include historical backcasts. Both month-end RAC prices are estimates. For vintage-based comparisons, pair `rac_average_rt` with `rac_lastday_rt`. Only RAC varies by vintage.
 
 ## No-change forecasts
 
@@ -27,9 +25,46 @@ Rscript examples/no_change.R 1
 python examples/no_change.py 1
 ```
 
-The [RAC calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) exports monthly results, horizon summaries and figures. See [rw-cheatsheet](https://github.com/SSEconomics/rw-cheatsheet) for forecast methods.
+The [forecast calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) compares the two prices as forecasts of a future monthly average. Select RAC, WTI or Brent and download monthly results, summaries or a figure. By default, the chart shows the ratio of month-end to monthly average mean squared forecast error (MSFE) over an expanding window. A ratio below one favors the month-end price. See [rw-cheatsheet](https://github.com/SSEconomics/rw-cheatsheet) for forecast methods.
 
 [Rebuild the data](code/README.md) · [Full RAC vintages](https://github.com/SSEconomics/real-time-crude-oil-market-data) · [Download calculator for offline use](https://github.com/SSEconomics/backcasted-crude-oil-prices/raw/refs/heads/main/docs/index.html)
+
+## Methods
+
+Each row is a calendar month. `Date` gives the year and month (e.g. `1973M1`), `month` runs from 1 to 12, and a period (`.`) marks a missing value. `cpi_us` is the seasonally adjusted U.S. CPI for All Urban Consumers in index points from the [Philadelphia Fed’s PCPI database](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/pcpi).
+
+### WTI and Brent
+
+We use [EIA monthly spot prices](https://www.eia.gov/dnav/pet/pet_pri_spt_s1_m.htm), the simple averages of trading-day closes. For November 2026 we retain extra precision from the daily means, which agree with the published averages to the cent. Each market’s month-end price is the last trading day’s spot quote. Trading dates can differ. We preserve archived closes because some historical quotes are missing from current EIA daily files. See the [daily spot price audit](https://github.com/SSEconomics/eia-daily-oil-spot-audit).
+
+Observed prices begin in January 1986 for WTI and June 1987 for Brent, the first full month after partial coverage in May. The calculator uses these starts unless you select **Include backcasts**.
+
+### Historical backcasts
+
+We link averages and closing prices separately. Multiply the price in the link month by the ratio of the indicator in the earlier month to its value in the link month.
+
+| Backcast | Indicator | Link month |
+| --- | --- | --- |
+| WTI, April 1983 to December 1985 | Front-month WTI futures average or final quote | January 1986 |
+| WTI, January 1973 to March 1983 | Monthly imported RAC for both prices | April 1983 |
+| Brent, January 1973 to May 1987 | WTI average or final quote | June 1987 |
+
+Before April 1983, the two WTI prices move in fixed proportions. The [rebuild code](code/rebuild.py) preserves the original precision and the two historical WTI averages used in the Brent backcast.
+
+### Imported RAC
+
+`rac` is the latest monthly U.S. refiner acquisition cost of imported crude oil from the [EIA Monthly Energy Review](https://www.eia.gov/totalenergy/data/monthly/), Table 9.1. The 1973 values follow Mork (1989). RAC typically arrives two months after the observation month.
+
+**Ex post.** Multiply the month’s published RAC by the ratio of the final WTI price to the WTI average for that month. This requires RAC released after month-end.
+
+`rac_lastday_expost = rac × wti_lastday / wti`
+
+**RAC vintages.** At each month-end, find the last reported RAC in that vintage. Divide it by the WTI average for the **same observation month** to get a factor. Apply that factor to the current month’s WTI prices.
+
+- `rac_average_rt = factor × wti`
+- `rac_lastday_rt = factor × wti_lastday`
+
+Both estimates use the latest verified WTI history. The [reference file](code/inputs/rac_inputs.csv) gives each vintage’s observation month and RAC value. Recorded vintages and the RAC calculator sample start in January 1990. For August 1983 through December 1989, we use the January 1990 history and a four-month lag. Earlier estimates are missing because the required WTI reference price would itself be based on RAC.
 
 ## Citation
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RAC no-change calculator | RELEASE_DATE</title>
+<title>Crude oil no-change calculator | RELEASE_DATE</title>
 <style>
 :root{--ink:#132d42;--mid:#455e6e;--line:#d7e1e6;--a:#006e70;--b:#b34a11;--bg:#f1f6f8}
 *{box-sizing:border-box}body{font:15px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);margin:0 auto;max-width:1120px;padding:28px 38px 45px;font-variant-numeric:tabular-nums}
@@ -40,26 +40,32 @@ a{color:var(--a);text-underline-offset:3px}.kicker a{text-decoration:none}
 #figure{border-bottom:none}.bottom{margin-top:18px}button{padding:7px 11px;min-height:35px}button:disabled{opacity:.55;cursor:default}
 @media(max-width:760px){.opts{grid-template-columns:1fr 1fr}.summary th,.summary td{font-size:12px;padding:7px}.kicker{gap:12px}.topline{gap:2px}h2{font-size:18px}.opts select{font-size:14px}}
 @media print{.opts{display:none}a{text-decoration:none}.side{margin-top:8px}details{display:none}}
+[hidden]{display:none!important}
+@media(min-width:870px){.opts.inputs{grid-template-columns:1fr 1fr 1.2fr 1.2fr 1.65fr}}
+@media(min-width:761px) and (max-width:869px){.opts.inputs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.inputs label:last-child,.inputs #baseline{grid-column:1/-1}}
 </style></head>
 <body>
 <header><div class="kicker"><span><a href="https://github.com/SSEconomics/backcasted-crude-oil-prices">SSEconomics &nbsp; / &nbsp; Crude oil prices</a></span><span>RELEASE_DATE data</span></div>
-<h1>RAC no-change calculator</h1>
-<p>Compare monthly and month-end prices as forecasts of the U.S. refiner acquisition cost of imported crude oil. Select the months you want to predict.</p></header>
-<div class="opts">
+<h1>Crude oil no-change calculator</h1>
+<p id="intro"></p></header>
+<div class="opts inputs">
+<label>Series<select id="asset"><option value="rac" selected>RAC</option><option value="wti">WTI</option><option value="brent">Brent</option></select></label>
 <label>Months ahead<select id="h"></select></label>
 <label>First target month<select id="first"></select></label>
 <label>Last target month<select id="last"></select></label>
-<label>Direction measured from<select id="dir"><option value="common">Realized RAC</option><option value="own">Each monthly baseline</option></select></label>
+<label id="baseline">Direction measured from<select id="dir"><option value="common">Realized RAC</option><option value="own">Each monthly baseline</option></select></label>
+<label id="history" hidden>Spot history<select id="source"><option value="observed">Observed only</option><option value="all">Include backcasts</option></select></label>
 </div>
 <div class="topline"><div id="scope" aria-live="polite"></div><button id="reset">Reset dates</button></div>
 <div id="summary" class="tab summary"></div>
 <p class="small">The ratio divides month-end MSFE by monthly MSFE. A ratio below one favors the month-end price. MDA measures directional accuracy for the month-end forecast.</p>
 <div class="side"><div class="actions"><button id="save">Monthly results ↓ CSV</button><button id="saveTotals">All horizons ↓ CSV</button><button id="saveChart">Figure ↓ SVG</button></div></div>
 <section id="figure">
-<div class="topline"><h2 style="margin:0">Month-end forecasts</h2><div class="legend"><span class="a"><i class="key a"></i>Ex post</span><span class="b"><i class="key b"></i>RAC vintage</span></div></div>
+<div class="topline"><h2 style="margin:0">Month-end forecasts</h2><div class="legend"><span class="a"><i class="key a"></i><span id="legend">Ex post</span></span><span class="b" id="vkey"><i class="key b"></i>RAC vintage</span></div></div>
 <div class="opts" style="grid-template-columns:1fr 1fr">
-<label>Window<select id="window"><option value="12">12 months</option><option value="36">36 months</option><option value="60" selected>60 months</option><option value="120">120 months</option><option value="0">Expanding</option></select></label>
-<label>Squared error<select id="unit"><option value="level">MSFE in levels</option><option value="ratio">Ratio to monthly MSFE</option></select></label>
+<label>Window<select id="window"><option value="12">12 months</option><option value="36">36 months</option><option value="60">60 months</option><option value="120">120 months</option><option value="0" selected>Expanding</option></select></label>
+<label>Squared error<select id="unit"><option value="level">MSFE in levels</option><option value="ratio" selected>Ratio to monthly MSFE</option></select></label>
 </div>
 <p class="small" id="coverage"></p>
 <svg id="chart" tabindex="0" role="img" aria-label="Mean squared forecast error and directional accuracy by final forecast origin. Arrow keys move one month."></svg>
@@ -67,17 +73,19 @@ a{color:var(--a);text-underline-offset:3px}.kicker a{text-decoration:none}
 <p id="help" class="small">Dates on the chart are the final forecast origins in each window. Move over a line or use the arrow keys to inspect a window.</p>
 </section>
 <details><summary>Compare horizons</summary>
-<p class="small">All rows use the selected target dates where available. The first recorded RAC vintage is January 1990.</p>
+<p class="small">Rows use the selected target dates where available. The sample size can vary by horizon. The download includes all 36 horizons.</p>
 <div id="tenors" class="tab"></div></details>
 <details><summary>Inputs and definitions</summary>
-<p>Each forecast carries the origin price forward to the target month. The ex-post pair uses <code>rac</code> and <code>rac_lastday_expost</code>, which require RAC released later. The vintage pair uses <code>rac_average_rt</code> and <code>rac_lastday_rt</code>. Both use the latest WTI history.</p>
-<p>Mean squared forecast error (MSFE) is in squared USD per barrel. Mean directional accuracy (MDA) counts strict sign matches with the change in realized RAC. Flat changes count as misses. For the predicted change, choose realized RAC at the origin or each series’ monthly baseline. With separate baselines, both signals have the sign of the month-end WTI price minus its monthly average.</p>
+<p id="inputs"></p>
+<p>Mean squared forecast error (MSFE) averages the squared differences between the forecasts and the realized monthly prices. Each ratio divides the month-end MSFE by the corresponding monthly MSFE over the same dates. A dash indicates a zero denominator.</p>
+<p>Mean directional accuracy (MDA) is the share of month-end forecasts that correctly predict the sign of the change in the monthly average from the origin to the target. A flat forecast or an unchanged outcome counts as a miss. <span id="direction"></span></p>
 <p>Rolling and expanding windows use consecutive forecast origins. Expanding windows begin with 12 months. See <a href="https://github.com/SSEconomics/rw-cheatsheet">rw-cheatsheet</a>.</p></details>
-<footer class="small"><a href="https://github.com/SSEconomics/backcasted-crude-oil-prices/blob/main/METHODS.md">Series definitions</a> &nbsp;·&nbsp; <a href="https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv">Source CSV</a> &nbsp;·&nbsp; Monthly RAC through LAST_TARGET. Calculations run in your browser.</footer>
+<footer class="small"><a href="https://github.com/SSEconomics/backcasted-crude-oil-prices#methods">Series definitions</a> &nbsp;·&nbsp; <a href="https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv">Source CSV</a> &nbsp;·&nbsp; <span id="through"></span> Calculations run in your browser.</footer>
 <script>
-const data=DATA_PLACEHOLDER;
+const allData=DATA_PLACEHOLDER;
+const start=START_MONTHS, labels={rac:'Imported RAC',wti:'WTI',brent:'Brent'};
 const el=id=>document.getElementById(id);
-
+let asset, rac, data, byH;
 const month=s=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+s.slice(5)-1]+' '+s.slice(0,4);
 const n=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—',pct=x=>n(100*x,1)+'%';
 const range=ary=>month(ary[0].o)+' – '+month(ary.at(-1).o);
@@ -86,43 +94,74 @@ const colors=['#006e70','#b34a11'];
 for(let i=1;i<=36;i++)el('h').add(new Option(i+' month'+(i===1?'':'s'),i));
 function details(h){
  return data.slice(0,-h).map(([o,r,e,v,b,s,pre],i)=>{
- const [t,y]=data[i+h], diff=y-r;
- return {o,t,r,e,v,b,s,pre,y,se:(e-y)**2,sv:(v-y)**2,ne:(r-y)**2,nv:(b-y)**2,
- he:+((e-r)*diff>0),hv:+((v-r)*diff>0),ho:+((v-b)*diff>0)};
- });}
-const byH=Array.from({length:36},(_,i)=>details(i+1));
+  const [t,y]=data[i+h], diff=y-r;
+  const row={o,t,r,e,y,se:(e-y)**2,ne:diff**2,he:+((e-r)*diff>0)};
+  if(rac)Object.assign(row,{v,b,s,pre,sv:(v-y)**2,nv:(b-y)**2,
+    hv:+((v-r)*diff>0),ho:+((v-b)*diff>0)});
+  return row;
+ });
+}
+function setAsset(reset=false){
+ asset=el('asset').value;rac=asset==='rac';
+ const label=labels[asset], full=!rac&&el('source').value==='all';
+ data=allData[asset].filter(row=>full||row[0]>=start[asset]);
+ byH=Array.from({length:36},(_,i)=>details(i+1));
+ el('history').hidden=rac;el('baseline').hidden=el('vkey').hidden=!rac;
+ el('legend').textContent=rac?'Ex post':label+' spot';
+ el('intro').textContent=rac?
+  'Forecast the monthly U.S. refiner acquisition cost of imported crude oil (RAC). Compare ex-post prices with estimates based on RAC vintages from January 1990.':
+  'Forecast the monthly average '+label+' spot price using either the origin month’s average or its last trading day’s close. '+(full?'Prices before '+month(start[asset])+' are backcast.':'Observed prices start in '+month(start[asset])+'.');
+ el('inputs').innerHTML=rac?
+  'Each forecast carries the origin price forward. The ex-post pair uses <code>rac</code> and <code>rac_lastday_expost</code>, which require the later release of RAC. The vintage pair uses <code>rac_average_rt</code> and <code>rac_lastday_rt</code>. Only RAC varies by vintage. Both pairs use the latest WTI history.':
+  'Each forecast carries the origin month’s <code>'+asset+'</code> or <code>'+asset+'_lastday</code> forward to predict <code>'+asset+'</code> in the target month. '+(full?'Before April 1983, both WTI series move in fixed proportions to monthly RAC. Early Brent prices are linked to WTI.':'Only full months of observed spot prices are included.');
+ el('direction').textContent=rac?
+  'Measure the predicted change from realized RAC at the origin or from each pair’s own monthly baseline. With separate baselines, both forecasts give the same directional signal.':
+  'The predicted change is the final '+label+' price minus the monthly average at the origin.';
+ el('through').textContent=label+' targets through '+month(data.at(-1)[0])+'.';
+ dateMenus(reset);refresh();
+}
 function mean(a,k){return a.reduce((s,r)=>s+r[k],0)/a.length}
-let h=1,win=60,own=false,rel=false,series=[],sample=[],pos=-1;
+const ratio=(a,b)=>b?a/b:null;
+let h=1,win=0,own=false,rel=true,series=[],sample=[],pos=-1;
 function measure(a){
- let se=mean(a,'se'),sv=mean(a,'sv'),ne=mean(a,'ne'),nv=mean(a,'nv');
- return {start:a[0].o,end:a.at(-1).o,count:a.length,me:rel?se/ne:se,mv:rel?sv/nv:sv,ae:mean(a,'he'),av:mean(a,own?'ho':'hv'),se,sv,ne,nv};
+ const se=mean(a,'se'),ne=mean(a,'ne');
+ const z={start:a[0].o,end:a.at(-1).o,count:a.length,me:rel?ratio(se,ne):se,ae:mean(a,'he'),se,ne};
+ if(rac){
+  const sv=mean(a,'sv'),nv=mean(a,'nv');
+  Object.assign(z,{mv:rel?ratio(sv,nv):sv,av:mean(a,own?'ho':'hv'),sv,nv});
+ }
+ return z;
 }
 
-function dateMenus(){
- const eligible=byH[+el('h').value-1].filter(d=>d.o>='1990-01');
- const a=el('first'),b=el('last'),start=a.value,end=b.value,oldMin=a.options[0]?.value;
+function dateMenus(reset=false){
+ const eligible=byH[+el('h').value-1];
+ const a=el('first'),b=el('last'),start=a.value,end=b.value;
+ const oldMin=a.options[0]?.value,oldMax=b.options[b.options.length-1]?.value;
  for(const select of [a,b]){
   select.replaceChildren();
   for(const row of eligible)select.add(new Option(month(row.t),row.t));
  }
  const low=eligible[0].t,high=eligible.at(-1).t;
- a.value=(!start||start===oldMin||start<low)?low:start;
- b.value=(!end||end<a.value)?high:end;
+ a.value=(reset||!start||start===oldMin||start<low||start>high)?low:start;
+ b.value=(reset||!end||end===oldMax||end<a.value||end>high)?high:end;
 }
-function restrict(i){return byH[i-1].filter(r=>r.o>='1990-01'&&r.t>=el('first').value&&r.t<=el('last').value)}
+function restrict(i){return byH[i-1].filter(r=>r.t>=el('first').value&&r.t<=el('last').value)}
 function summaries(){
  const z=measure(sample);
- const row=(name,css,a,b,hit)=>'<tr><td class="'+css+'">'+name+'</td><td>'+n(a)+'</td><td>'+n(b)+'</td><td>'+n(b/a,3)+'</td><td>'+pct(hit)+'</td></tr>';
- el('summary').innerHTML='<table><thead><tr><th>RAC input</th><th>Monthly MSFE</th><th>Month-end MSFE</th><th>Ratio</th><th>MDA</th></tr></thead><tbody>'+
- row('Ex post','a',z.ne,z.se,z.ae)+row('RAC vintage','b',z.nv,z.sv,z.av)+'</tbody></table>';
+ const row=(name,css,a,b,hit)=>'<tr><td class="'+css+'">'+name+'</td><td>'+n(a)+'</td><td>'+n(b)+'</td><td>'+n(ratio(b,a),3)+'</td><td>'+pct(hit)+'</td></tr>';
+ el('summary').innerHTML='<table><thead><tr><th>'+(rac?'RAC input':'Spot price')+'</th><th>Monthly MSFE</th><th>Month-end MSFE</th><th>Ratio</th><th>MDA</th></tr></thead><tbody>'+
+ row(rac?'Ex post':labels[asset],'a',z.ne,z.se,z.ae)+(rac?row('RAC vintage','b',z.nv,z.sv,z.av):'')+'</tbody></table>';
  el('scope').textContent=sample.length+' forecast'+(sample.length===1?'':'s')+' · Origins '+range(sample);
  let rows='';
+ const metric=rel?'MSFE ratio':'MSFE', digits=rel?3:2;
  for(const i of [...new Set([1,2,3,6,9,12,18,24,36,h])].sort((a,b)=>a-b)){
   const a=restrict(i); if(!a.length)continue;
   const x=measure(a);
-  rows+='<tr class="'+(i===h?'current':'')+'"><td>'+i+'</td><td>'+x.count+'</td><td>'+n(x.se)+'</td><td>'+n(x.sv)+'</td><td>'+pct(x.ae)+'</td><td>'+pct(x.av)+'</td></tr>';
+  const cells=rac?[n(x.me,digits),n(x.mv,digits),pct(x.ae),pct(x.av)]:[n(x.me,digits),pct(x.ae)];
+  rows+='<tr class="'+(i===h?'current':'')+'"><td>'+i+'</td><td>'+x.count+'</td><td>'+cells.join('</td><td>')+'</td></tr>';
  }
- el('tenors').innerHTML='<table><thead><tr><th>Months ahead</th><th>N</th><th>Ex post MSFE</th><th>Vintage MSFE</th><th>Ex post MDA</th><th>Vintage MDA</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ const headers=rac?['Ex post '+metric,'Vintage '+metric,'Ex post MDA','Vintage MDA']:[labels[asset]+' '+metric,'MDA'];
+ el('tenors').innerHTML='<table><thead><tr><th>Months ahead</th><th>N</th><th>'+headers.join('</th><th>')+'</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 let layout;
 function plot(){
@@ -135,12 +174,14 @@ function plot(){
  const tx=(x,y,label,anchor='start',cls='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="'+anchor+'">'+label+'</text>';
  let points=[];
  for(let p=0;p<2;p++){
-  let keys=p?['ae','av']:['me','mv'],vs=series.flatMap(a=>keys.map(k=>a[k]));
+  const keys=p?(rac?['ae','av']:['ae']):(rac?['me','mv']:['me']);
+  const vs=series.flatMap(a=>keys.map(k=>a[k])).filter(Number.isFinite);
+  if(!vs.length)vs.push(1);
   let ma=Math.max(...vs),mi=Math.min(...vs);
   let step=p?0.1:[.02,.05,.1,.2,.25,.5,1,2,5,10,15,20,25,50,100,200,250,400,500,1000,2000,5000].find(d=>d>=(rel?Math.max(1,ma)-Math.min(mi,1):ma)/5)||10000;
   if(p&&(ma-mi)>.49)step=.2;
   let lo=p?Math.max(0,Math.floor((Math.min(.5,mi)-.025)/step)*step):rel?Math.max(0,Math.floor(Math.min(1,mi)/step)*step):0;
-  let hi=p?Math.min(1,Math.ceil((Math.max(.5,ma)+.015)/step)*step):Math.ceil(Math.max(rel?1:0,ma*1.015)/step)*step;
+  let hi=p?Math.min(1,Math.ceil((Math.max(.5,ma)+.015)/step)*step):Math.max(lo+step,Math.ceil(Math.max(rel?1:0,ma*1.015)/step)*step);
   let y0=top+p*(height+60),y=v=>y0+height*(hi-v)/(hi-lo);
   out+=tx(0,y0-14,p?(mob?'Directional accuracy':'Mean directional accuracy'):(rel?'MSFE / monthly no-change MSFE':mob?'MSFE · (USD/barrel)²':'Mean squared forecast error · (USD/barrel)²'),'start','chartTitle');
   for(let k=0;k<=Math.round((hi-lo)/step);k++){
@@ -148,9 +189,9 @@ function plot(){
   }
   if(p||rel){let v=p ? 0.5 : 1;out+=line(left,y(v),right,y(v),'#8298a5','stroke-dasharray="4 4"');}
   keys.forEach((key,j)=>{
-   let yy=series.map(a=>y(a[key]));
+   let yy=series.map(a=>Number.isFinite(a[key])?y(a[key]):null);
    points.push(yy);
-   out+='<path d="'+yy.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+','+v.toFixed(2)).join(' ')+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(p&&own&&!j?3.4:2.2)+'" stroke-linejoin="round" '+(j?'stroke-dasharray="7 3"':'')+'/>';
+   out+='<path d="'+yy.map((v,i)=>v===null?'':(Number.isFinite(yy[i-1])?'L':'M')+x(i).toFixed(2)+','+v.toFixed(2)).join(' ')+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(p&&own&&!j?3.4:2.2)+'" stroke-linejoin="round" '+(j?'stroke-dasharray="7 3"':'')+'/>';
   });
  }
  let gap=mob?10:5;
@@ -159,7 +200,7 @@ function plot(){
  out+=tx(right,bottom+20,series.at(-1).end.slice(0,4),'end');
  }
  out+=line(left,top,left,bottom,'#9bafb8','id="guide" stroke-dasharray="3 3" pointer-events="none"');
- for(let i=0;i<4;i++)out+='<circle id="dot'+i+'" cx="0" cy="0" r="3.8" fill="'+colors[i%2]+'" stroke="white" stroke-width="1.2"/>';
+ for(let i=0;i<points.length;i++)out+='<circle id="dot'+i+'" cx="0" cy="0" r="3.8" fill="'+colors[rac?i%2:0]+'" stroke="white" stroke-width="1.2"/>';
  svg.setAttribute('viewBox','0 0 '+width+' '+all);svg.innerHTML=out;
  layout={left,right,x,points};choose(pos<0?series.length-1:pos);
 }
@@ -168,19 +209,19 @@ function choose(i){
  pos=trim(i,0,series.length-1);
  let a=series[pos], xx=layout.x(pos);
  el('guide').setAttribute('x1',xx);el('guide').setAttribute('x2',xx);
- layout.points.forEach((ys,j)=>{el('dot'+j).setAttribute('cx',xx);el('dot'+j).setAttribute('cy',ys[pos])});
- el('cursor').innerHTML='<span><b>'+month(a.start)+' – '+month(a.end)+'</b> · '+a.count+' origins</span><span>MSFE'+(rel?' ratio':'')+'<b class="a">'+n(a.me,rel?3:2)+'</b><b class="b">'+n(a.mv,rel?3:2)+'</b></span><span>MDA<b class="a">'+pct(a.ae)+'</b><b class="b">'+pct(a.av)+'</b></span>';
+ layout.points.forEach((ys,j)=>{const dot=el('dot'+j);dot.style.display=ys[pos]===null?'none':'block';dot.setAttribute('cx',xx);dot.setAttribute('cy',ys[pos]??0)});
+ el('cursor').innerHTML='<span><b>'+month(a.start)+' – '+month(a.end)+'</b> · '+a.count+' origins</span><span>MSFE'+(rel?' ratio':'')+'<b class="a">'+n(a.me,rel?3:2)+'</b>'+(rac?'<b class="b">'+n(a.mv,rel?3:2)+'</b>':'')+'</span><span>MDA<b class="a">'+pct(a.ae)+'</b>'+(rac?'<b class="b">'+pct(a.av)+'</b>':'')+'</span>';
 }
 
 function refresh(){
- h=+el('h').value;win=+el('window').value;own=el('dir').value==='own';rel=el('unit').value==='ratio';
+ h=+el('h').value;win=+el('window').value;own=rac&&el('dir').value==='own';rel=el('unit').value==='ratio';
  sample=restrict(h);series=[];pos=-1;
  for(let j=(win||12);j<=sample.length;j++)series.push(measure(sample.slice(win?j-win:0,j)));
  const enough=series.length>=2;
  for(const k of ['chart','cursor','help'])el(k).hidden=!enough;
  el('chart').style.display=enough?'block':'none';el('cursor').style.display=enough?'flex':'none';
  el('saveChart').disabled=!enough;
- el('coverage').textContent=enough?(h+' month'+(h===1?'':'s')+' ahead · '+(win?win+'-month rolling':'Expanding')+' · '+(own?'Each monthly baseline':'Common realized baseline')):'Choose at least '+((win||12)+1)+' months or shorten the window to plot a line. The table uses your selected dates.';
+ el('coverage').textContent=enough?(h+' month'+(h===1?'':'s')+' ahead · '+(win?win+'-month rolling':'Expanding')+' · '+(rac?(own?'Each monthly baseline':'Common realized baseline'):labels[asset]+' monthly average')):'Choose at least '+((win||12)+1)+' months or shorten the window to plot a line. The table uses your selected dates.';
  summaries();plot();
 }
 el('chart').addEventListener('pointermove',event=>{if(series.length<2)return;let b=el('chart').getBoundingClientRect();choose(Math.round((event.clientX-b.left-layout.left)/(layout.right-layout.left)*(series.length-1)))});
@@ -189,7 +230,7 @@ el('chart').addEventListener('keydown',e=>{let delta={ArrowLeft:-1,ArrowRight:1,
 
 function download(content,type,ext){
  let url=URL.createObjectURL(new Blob([content],{type})),link=document.createElement('a');
- link.href=url;link.download='RAC_h'+h+'_'+sample[0].t+'_'+sample.at(-1).t+'_'+ext;
+ link.href=url;link.download=labels[asset].replace('Imported ','')+'_h'+h+'_'+sample[0].t+'_'+sample.at(-1).t+'_'+ext;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function csv(rows,name){
@@ -200,6 +241,10 @@ el('saveTotals').onclick=()=>{
  for(let i=1;i<=36;i++){
   const a=restrict(i);if(!a.length)continue;
   const x=measure(a),key=['RELEASE_DATE',i,a[0].t,a.at(-1).t,x.start,x.end,x.count];
+  if(!rac){
+   rows.push([...key,asset,asset+'_lastday',x.ne,x.se,ratio(x.se,x.ne),x.ae,asset]);
+   continue;
+  }
   rows.push([...key,'rac','rac_lastday_expost',x.ne,x.se,x.se/x.ne,x.ae,'rac']);
   rows.push([...key,'rac_average_rt','rac_lastday_rt',x.nv,x.sv,x.sv/x.nv,x.av,own?'rac_average_rt':'rac']);
  }
@@ -209,13 +254,23 @@ el('saveChart').onclick=()=>{
  const svg=el('chart'),box=svg.getAttribute('viewBox').split(' ').map(Number),w=box[2],ht=box[3],narrow=w<620;
  const pad=narrow?10:24,H=ht+164,W=w+2*pad;
  const body=svg.innerHTML.replace(/<circle[^>]*>(?:<\/circle>)?/g,'').replace(/<line[^>]*id="guide"[^>]*>(?:<\/line>)?/g,'');
- const title='Imported RAC · '+h+' month'+(h===1?'':'s')+' ahead';
+ const title=labels[asset]+' · '+h+' month'+(h===1?'':'s')+' ahead';
  const desc='Targets '+month(sample[0].t)+' – '+month(sample.at(-1).t)+' · N = '+sample.length;
- const note=(win?win+'-month rolling':'Expanding')+' · '+(own?'Own baseline':'Realized baseline');
- const image='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><style>text{font:12px Arial,sans-serif;fill:#455e6e}.chartTitle{fill:#132d42;font-weight:bold;font-size:15px}</style><rect width="100%" height="100%" fill="white"/><g transform="translate('+pad+' 0)"><text y="24" style="font-size:'+(narrow?16:20)+'px;font-weight:bold">'+title+'</text><text y="46">'+desc+'</text><text y="64">'+note+'</text><path d="M0 84h28" stroke="#006e70" stroke-width="3"/><text x="35" y="88">Ex post</text><path d="M112 84h28" stroke="#b34a11" stroke-dasharray="6 3" stroke-width="3"/><text x="147" y="88">RAC vintage</text><g transform="translate(0 103)">'+body+'</g><text y="'+(H-31)+'">Dates mark the last origin in each window.</text><text y="'+(H-12)+'">SSEconomics · RELEASE_DATE data</text></g></svg>';
+ const note=(win?win+'-month rolling':'Expanding')+' · '+(rac?(own?'Own baseline':'Realized baseline'):(sample[0].o<start[asset]?'Includes backcasts':'Observed spot prices'));
+ const image='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><style>text{font:12px Arial,sans-serif;fill:#455e6e}.chartTitle{fill:#132d42;font-weight:bold;font-size:15px}</style><rect width="100%" height="100%" fill="white"/><g transform="translate('+pad+' 0)"><text y="24" style="font-size:'+(narrow?16:20)+'px;font-weight:bold">'+title+'</text><text y="46">'+desc+'</text><text y="64">'+note+'</text><path d="M0 84h28" stroke="#006e70" stroke-width="3"/><text x="35" y="88">'+(rac?'Ex post</text><path d="M112 84h28" stroke="#b34a11" stroke-dasharray="6 3" stroke-width="3"/><text x="147" y="88">RAC vintage</text>':labels[asset]+' month-end</text>')+'<g transform="translate(0 103)">'+body+'</g><text y="'+(H-31)+'">Dates mark the last origin in each window.</text><text y="'+(H-12)+'">SSEconomics · RELEASE_DATE data</text></g></svg>';
  download(image,'image/svg+xml','figure.svg');
 };
 el('save').onclick=()=>{
+ if(!rac){
+  const rows=[['origin','target','horizon',asset+'_origin',asset+'_target',asset+'_lastday','squared_error_monthly','squared_error_month_end','hit_month_end','window_start','n','monthly_MSFE','month_end_MSFE','MSFE_ratio','MDA']];
+  sample.forEach((r,i)=>{
+   const a=series[i-(win||12)+1];
+   const extra=a?[a.start,a.count,a.ne,a.se,ratio(a.se,a.ne),a.ae]:Array(6).fill('');
+   rows.push([r.o,r.t,h,r.r,r.y,r.e,r.ne,r.se,r.he,...extra]);
+  });
+  csv(rows,(win||'expanding')+'_monthly');
+  return;
+ }
  let out=[['origin','target','horizon','realized_RAC_origin','realized_RAC_target','reference_month','vintage_RAC','rac_average_rt','rac_lastday_expost','rac_lastday_rt','squared_error_ex_post','squared_error_vintage','squared_error_monthly_NC','squared_error_nowcast_NC','hit_ex_post','hit_vintage_common','hit_vintage_own','window_start','n','MSFE_ex_post','MSFE_vintage','MSFE_ratio_ex_post','MSFE_ratio_vintage','MDA_ex_post','MDA_vintage_common','MDA_vintage_own']];
  sample.forEach((r,i)=>{
  let a=series[i-(win||12)+1];let extra=a?[a.start,a.count,a.se,a.sv,a.se/a.ne,a.sv/a.nv,a.ae,mean(sample.slice(i+1-a.count,i+1),'hv'),mean(sample.slice(i+1-a.count,i+1),'ho')]:Array(9).fill('');
@@ -227,7 +282,9 @@ for(const k of ['dir','unit','window'])el(k).onchange=refresh;
 el('h').onchange=()=>{dateMenus();refresh()};
 el('first').onchange=()=>{if(el('first').value>el('last').value)el('last').value=el('first').value;refresh()};
 el('last').onchange=()=>{if(el('last').value<el('first').value)el('first').value=el('last').value;refresh()};
-el('reset').onclick=()=>{el('first').value='';el('last').value='';dateMenus();refresh()};
+el('reset').onclick=()=>{dateMenus(true);refresh()};
+el('asset').onchange=()=>setAsset();
+el('source').onchange=()=>setAsset(true);
 window.addEventListener('resize',()=>plot());
-dateMenus();refresh();
+setAsset(true);
 </script></body></html>
