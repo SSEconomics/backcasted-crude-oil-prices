@@ -1,0 +1,32 @@
+name: Monthly oil release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - code/release.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-oil-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'SSEconomics/backcasted-crude-oil-prices' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rebuild data, check all three calculators and review revisions
+        run: python3 code/release.py
+      - name: Publish the checked commit and verify the immutable tag and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 code/release.py --publish
