@@ -8,6 +8,7 @@ import csv
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import re
+import shutil
 
 import pandas as pd
 
@@ -113,21 +114,72 @@ def spot(args, end):
     return published, closes
 
 
+def extend(args, end, cpi, rac, anchors):
+    """Append one confirmed spot month, retaining archived quotes from prior releases."""
+    def prior(name):
+        with (args.extend/name).open(encoding='utf-8-sig', newline='') as stream:
+            return list(csv.reader(stream))[1:]
+
+    rows = prior('monthly.csv')
+    calendar = pd.period_range('1973-01', end-1, freq='M')
+    require([row[0] for row in rows] == list(map(str, calendar)), 'Extend one month at a time')
+    require(prior('rac_inputs.csv') == [list(map(str, a)) for a in anchors[:-1]],
+            'The history of reported RAC vintages changed')
+    for t, row in zip(calendar, rows):
+        row[1] = value(cpi.get(t))
+        if t.year >= 1974:
+            row[2] = value(rac.get(t))
+
+    keys = ['RWTC', 'RBRTE']
+    monthly = petroleum(args.monthly, keys)
+    monthly.index = monthly.index.to_period('M')
+    require(monthly.index.is_unique and end in monthly.index, 'Wait for the monthly spot file')
+    daily = petroleum(args.daily, keys)
+    archives = [petroleum(f, keys) for f in args.archive]
+    latest = [end, value(cpi.get(end)), value(rac.get(end))]
+    for k in keys:
+        require(pd.notna(monthly.at[end,k]), f'Wait for published {k} in {end}')
+        observed = daily[k].dropna()
+        require(end+1 in observed.index.to_period('M'), f'Wait for {k} in {end+1}')
+        pieces = [book.loc[book.index.to_period('M') == end, k] for book in [*archives, daily]]
+        quotes = pd.concat(pieces).dropna().sort_index()
+        require(len(quotes) and quotes.groupby(level=0).nunique().eq(1).all(),
+                f'Check missing or conflicting daily quotes for {k}')
+        quotes = quotes[~quotes.index.duplicated()]
+        avg = sum(Decimal(str(x)) for x in quotes) / len(quotes)
+        official = value(monthly.at[end,k])
+        close = quotes.index[-1].date()
+        print(k, end, len(quotes), 'trading days, daily mean', avg, 'published', official,
+              'final quote', close, quotes.iloc[-1])
+        matches = avg.quantize(Decimal('.01'), rounding=ROUND_HALF_UP) == Decimal(official)
+        if not matches:
+            print('REVIEW daily coverage and published average before release:', k, end)
+        if end == pd.Period('2026-11'):
+            require(matches, f'Check November {k}')
+            official = format(avg, '.10g')
+        latest.extend([official, close, value(quotes.iloc[-1])])
+    return rows + [latest]
+
+
 def extract(args):
     end = pd.Period(args.through, freq='M')
     cpi, rac, anchors = macro(args, end)
-    published, closes = spot(args,end)
-    rows = []
-    for t in pd.period_range('1973-01', end, freq='M'):
-        row = [t, value(cpi.get(t)), value(rac.get(t))]
-        for key in ('RWTC','RBRTE'):
-            if t in closes[key]:
-                row.extend([value(published.at[t,key]), *closes[key][t]])
-            else:
-                row.extend(['','',''])
-        rows.append(row)
-    front = petroleum(args.futures, ['RCLC1']).RCLC1.loc['1983-04':'1986-01'].dropna()
-    require(len(front)==711, 'Check archived front contract')
+    if args.extend:
+        rows = extend(args, end, cpi, rac, anchors)
+    else:
+        require(args.archive and args.futures, 'Provide --archive and --futures or use --extend')
+        published, closes = spot(args,end)
+        rows = []
+        for t in pd.period_range('1973-01', end, freq='M'):
+            row = [t, value(cpi.get(t)), value(rac.get(t))]
+            for key in ('RWTC','RBRTE'):
+                if t in closes[key]:
+                    row.extend([value(published.at[t,key]), *closes[key][t]])
+                else:
+                    row.extend(['','',''])
+            rows.append(row)
+        front = petroleum(args.futures, ['RCLC1']).RCLC1.loc['1983-04':'1986-01'].dropna()
+        require(len(front)==711, 'Check archived front contract')
     args.out.mkdir(parents=True, exist_ok=False)
     def write(name, header, records):
         with (args.out/name).open('x',newline='',encoding='utf-8') as file:
@@ -137,14 +189,19 @@ def extract(args):
     write('monthly.csv','period pcpi imported_rac wti_mean wti_date wti_close '
           'brent_mean brent_date brent_close',rows)
     write('rac_inputs.csv','origin reference imported_rac',anchors)
-    write('front.csv','date RCLC1',[(d.date(),value(x)) for d,x in front.items()])
+    if args.extend:
+        shutil.copyfile(args.extend/'front.csv', args.out/'front.csv')
+    else:
+        write('front.csv','date RCLC1',[(d.date(),value(x)) for d,x in front.items()])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--through',required=True,help='Last complete month, YYYY-MM')
-    parser.add_argument('--archive',type=Path,action='append',required=True,
+    parser.add_argument('--extend', type=Path, help='Previous input folder for one monthly update')
+    parser.add_argument('--futures', type=Path)
+    parser.add_argument('--archive',type=Path,action='append',default=[],
                         help='Preserved daily spot workbook. Repeat for additional archives.')
-    for name in ['monthly','daily','futures','pcpi','mer','rac','out']:
+    for name in ['monthly','daily','pcpi','mer','rac','out']:
         parser.add_argument('--'+name,type=Path,required=True)
     extract(parser.parse_args())

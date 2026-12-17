@@ -1,0 +1,6 @@
+# Preserve the exact bytes of the release assets and inputs on all platforms.
+*.csv -text
+*.pdf binary
+*.html text eol=lf
+*.cff text eol=lf
+*.json text eol=lf

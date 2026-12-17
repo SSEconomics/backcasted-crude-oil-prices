@@ -4,6 +4,7 @@ import csv
 from datetime import date
 from decimal import Decimal
 import json
+import re
 from pathlib import Path
 from statistics import mean
 
@@ -88,9 +89,16 @@ def render(values, release):
     return template
 
 
+def release_month():
+    cff = (HERE.parent / 'CITATION.cff').read_text(encoding='utf-8')
+    version = re.search(r'^version: "([0-9]{4})[.]([0-9]{2})(?:[.][0-9]+)?"$', cff, re.M)
+    require(version, 'Check release version in CITATION.cff')
+    return version[1] + '-' + version[2]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--release', default='2026-12', help='Release month, YYYY-MM')
+    parser.add_argument('--release', default=release_month(), help='Release month, YYYY-MM')
     parser.add_argument('--write', action='store_true', help='Refresh the calculator.')
     parser.add_argument('--csv', type=Path, help='Write a new file of individual forecast errors')
     parser.add_argument('--horizon', type=int, choices=range(1,37), default=1)

@@ -1,0 +1,14 @@
+{
+  "version": "2026.12",
+  "previous": null,
+  "note": "Using the December 2026 EIA monthly series changes 41 WTI averages relative to the prior public CSV. Brent averages and all 1,294 month-end spot prices are unchanged. This edition adds the ex-post month-end RAC proxy and two vintage-based RAC estimates.",
+  "sha256": {
+    "MasterFile_CDataM.csv": "35d4e11a6ffc92659a5de8c230325e392e704bce691d24996a45e75ed97bbf15",
+    "Price Data Documentation.pdf": "6667adf9fd0553d0a43795bda15a1d247c88f60625f1e5e1fe7b3fd6a07b967e",
+    "CITATION.cff": "4a2143bf863434d5fca1a1f9d3aa712a0e4d2078862e790b4edd963306e9b6da",
+    "docs/index.html": "3e068d63fbd736a11d67db1d3554c35d6322956cfdce344e2c7ead0d9c81e1e6",
+    "code/inputs/front.csv": "b7435d4962198cde6203aa74ea44546df62ea807663574a511b52e4367b25c6a",
+    "code/inputs/monthly.csv": "4804e02329b491614588b41c40721438f985455acb38ef9572d9172632148da6",
+    "code/inputs/rac_inputs.csv": "9995143747cd8e3d445c54ee6e2b8c43a54e757b85e5b5badb5669ec008140c4"
+  }
+}

@@ -32,9 +32,39 @@ python code/rebuild.py --inputs new_inputs --output candidate.csv
 
 Check changes against the preceding release, especially the final spot dates and RAC reference months. Update the three extracts and master CSV together. Historical precision and splice conventions are in [rebuild.py](rebuild.py).
 
-## Refresh the calculator and PDF
+## Monthly releases
 
-Set the release month in [forecast.py](forecast.py) and [CITATION.cff](../CITATION.cff). Run `python code/forecast.py --write` to generate [docs/index.html](../docs/index.html). Then repeat the checks above.
+The version identifies the publication cycle. For example, v2027.01 includes December 2026 spot prices. The final dates for CPI and reported RAC can differ. The release notes list coverage and changes to previously reported values. For replication, download the source archive from [Releases](https://github.com/SSEconomics/backcasted-crude-oil-prices/releases) and use its CSV, code and offline calculator together.
+
+### Prepare an update
+
+Start from a clean copy of main. Use the previous release's inputs and the new workbooks. The following example advances the December 2026 release by one month. Supply the actual paths and use a temporary folder outside the repository.
+
+```sh
+python code/prepare.py --extend code/inputs --through 2026-12 --out ../new_inputs \
+  --monthly M.xls --daily D.xls --archive D_earlier_snapshot.xls \
+  --mer "Table 09.01.xlsx" --pcpi pcpiMvMd.xlsx --rac MASTERFILE_RealTime_Data.xlsx
+python code/rebuild.py --inputs ../new_inputs --output ../candidate.csv
+```
+
+The monthly update preserves existing spot prices and uses published EIA monthly averages. It waits for a quote in each market in the following month. Repeat the optional `--archive` for other daily snapshots. Check the final trading dates and investigate daily mean discrepancies against the archived observations before proceeding. Verify the new RAC reference month against the vintage and review CPI and RAC revisions.
+
+Replace the input extracts with the checked files and the master CSV with the candidate. Keep the previous release available as a Git tag. Without local tags, pass `--previous-dir PATH` to both commands below, pointing to a separate copy of the previous tagged repository.
+
+```sh
+python code/release.py --prepare 2027.01 --note "Added December 2026 spot prices and updated CPI and RAC."
+python code/release.py
+```
+
+Preparation updates the citation version, regenerates the calculator and records file hashes in `code/release.json`. Review the changes and commit them together on main. Only a change to this manifest triggers automatic publication. Keep private workbooks out of the repository.
+
+### Publish and verify
+
+[Monthly oil release](../.github/workflows/monthly-release.yml) checks the reconstruction, calculator, coverage and revisions before creating a draft. It verifies the CSV and PDF against their SHA-256 digests before publishing. The workflow checks the immutable tag and assets after publication. A retry can resume a matching draft or verify a completed release. If a run fails, inspect the log before retrying it. A manual run is available in GitHub Actions on main.
+
+Use the next correction number for an error in the current release (for example, `2026.12.1`) and explain the reason in `--note`. Never move a published tag. The next monthly release proceeds from the latest correction.
+
+## Refresh the PDF
 
 The [methods](../README.md#methods) are in the main README. Edit the [calculator template](forecast_template.html) before regenerating the HTML. Edit [guide.py](guide.py) to update the PDF. Install python-docx and LibreOffice with `soffice` on the system path. The optional `--word` argument saves an editable copy.
 
