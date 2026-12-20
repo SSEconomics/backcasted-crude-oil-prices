@@ -1,5 +1,7 @@
 # Monthly crude oil prices since 1973
 
+[![Zenodo DOI for all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25465582.svg)](https://doi.org/10.5281/zenodo.25465582)
+
 **[Download CSV](https://raw.githubusercontent.com/SSEconomics/backcasted-crude-oil-prices/main/MasterFile_CDataM.csv)** · [Forecast calculator](https://sseconomics.github.io/backcasted-crude-oil-prices/) · [Documentation (PDF)](Price%20Data%20Documentation.pdf)
 
 Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Brent and the U.S. refiner acquisition cost of imported crude oil (RAC). Prices are in nominal U.S. dollars per barrel. Updated monthly. [Previous releases](https://github.com/SSEconomics/backcasted-crude-oil-prices/releases) are available for replication.
@@ -67,6 +69,8 @@ Before April 1983, the two WTI prices move in fixed proportions. The [rebuild co
 Both estimates use the latest verified WTI history. The [reference file](code/inputs/rac_inputs.csv) gives each vintage’s observation month and RAC value. Recorded vintages and the RAC calculator sample start in January 1990. For August 1983 through December 1989, we use the January 1990 history and a four-month lag. Earlier estimates are missing because the required WTI reference price would itself be based on RAC.
 
 ## Citation
+
+SSEconomics (2026). *WTI, Brent and imported RAC: Monthly average and end-of-month crude oil prices since 1973* ([v2026.12.1](https://github.com/SSEconomics/backcasted-crude-oil-prices/releases/tag/v2026.12.1)) [Data set]. Zenodo. <https://doi.org/10.5281/zenodo.25465583> · [Citation file](CITATION.cff)
 
 Ellwanger, R. and S. Snudden (2023). [Forecasts of the Real Price of Oil Revisited: Do They Beat the Random Walk?](https://doi.org/10.1016/j.jbankfin.2023.106962) *Journal of Banking & Finance*, 154, 106962. Report the series, sample and release tag or commit.
 
