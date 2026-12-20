@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "Cite Ellwanger and Snudden (2023) and record the data version. The README lists the additional sources for backcasts, RAC vintages and the 1973 imputation."
+message: "Cite Ellwanger and Snudden (2023) and report the DOI for the data version used. The README lists the additional sources for backcasts, RAC vintages and the 1973 imputation."
 type: dataset
 title: "WTI, Brent and imported RAC: Monthly average and end-of-month crude oil prices since 1973"
 authors:
   - name: "SSEconomics"
 repository-code: "https://github.com/SSEconomics/backcasted-crude-oil-prices"
-version: "2026.12"
+version: "2026.12.1"
 license: CC-BY-4.0
 keywords:
   - crude oil

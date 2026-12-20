@@ -1,0 +1,21 @@
+{
+  "title": "WTI, Brent and imported RAC: Monthly average and end-of-month crude oil prices since 1973",
+  "upload_type": "dataset",
+  "creators": [
+    {
+      "name": "SSEconomics"
+    }
+  ],
+  "description": "Monthly averages and end-of-month prices for West Texas Intermediate (WTI), Brent and the U.S. refiner acquisition cost of imported crude oil (RAC) since January 1973. Includes historical backcasts, vintage-based RAC estimates, documentation and a forecast calculator.",
+  "keywords": [
+    "crude oil",
+    "WTI",
+    "Brent",
+    "refiner acquisition cost",
+    "backcasting",
+    "end-of-month prices",
+    "real-time data"
+  ],
+  "license": "cc-by-4.0",
+  "notes": "Cite Ellwanger and Snudden (2023) and report the DOI for the data version used. The README lists the additional sources for backcasts, RAC vintages and the 1973 imputation."
+}
